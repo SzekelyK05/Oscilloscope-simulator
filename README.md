@@ -3,7 +3,7 @@ Generating waveform and reading it using two esp32s.
 
 
 ## Bill of Materials
-The project needs 2 esp32s (I used a wroom 32 as waveform generator and a xiao c3 as the oscilloscope), 0.96 inch oled display, 4 push buttons, breadboard and jumper wires.
+The project needs 2 esp32s (I used a wroom 32 as waveform generator and a xiao c3 as the oscilloscope), 0.96 inch oled display, 4 push buttons, HW-040 rotary encoder, breadboard and jumper wires.
 No soldering needed.
 
 ## Description
@@ -12,33 +12,38 @@ The signal is NOT true AC (and should not be). It is a DC signal oscillating bet
 To the generator microcontroller are connected 4 buttons. Using these, the waveform type can be selected.
 Waveform types(in order): sine, triangle, rectangle, ramp.
 
+The oscilloscope displays the frequency, voltage, and how much time the screen shows (in ms). 
+The latter can be manipulated whith the zoom function using the rotary encoder. (just like on a real oscilloscope)
+Screen can be frozen using the encoder's button.
 
 ## Code features
 
 ### Waveform generator
 Initialisation and saving in memory all 4 waveforms in the setup function so they can be outputted instantly.
+Generating a 19.5 Hz frequency.
 
 ### Oscilloscope
-Using software trigger to make the esp32 wait until the incoming voltage crosses a threshold(around 1.65V).
-Non-blocking architecture.
+Sampling: Captures 256 samples per frame and measures the sample rate.
+Measurements: Calculating frequency and canceling noise.
+Controls: Zooming and freezing in time using interrupts and debouncing.
 
 ## Possible future updates
 Displaying the measured waveform on a webserver.
-Adding "zoom" functionality (knobs to adjust the vertical and horizontal scales).
+Using DMA and ESP-IDF for more efficient implementation.
 
 ## Wiring
 
 Both esp32's have to share a common GND to have the same referance point when calculating voltage.
-Having the same VIN/VBUS(5V) rails is also possible, this elliminates the need of 2 usb cables.
+Having the same VIN/VBUS(5V) rails is also possible, this eliminates the need of 2 usb cables.
 
-Analog signal:     Waveform generator GPIO 26 -> Oscilloscope GPIO 3(A1)
+Analog signal:     Waveform generator GPIO 26 -> Oscilloscope GPIO 2(A0)
 
 ### Waveform generator
-Buttons (one side): sinBut -> GPIO 33
+Buttons (one pin): sinBut -> GPIO 33
                     triBut -> GPIO 32
                     recBut -> GPIO 25
                     rampBut -> GPIO 27
-                    (other side) -> GND
+                    (other pin) -> GND
 
 
 ### Oscilloscope
@@ -47,7 +52,11 @@ Oled display:       SCL -> GPIO 7
                     GND -> GND
                     VCC -> 3V3
 
-
+Rotary encoder:     GND -> GND
+                    + -> 3V3
+                    SW -> GPIO 21
+                    DT -> GPIO 4
+                    CLK -> GPIO 5
 
 
 ## Dependencies
